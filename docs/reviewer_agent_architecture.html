@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>심사역 에이전트 아키텍처</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --panel: #ffffff; --ink: #1c1a17; --muted: #6b655c;
+    --line: #e2ddd4; --accent: #8a5a2b; --accent-soft: #f3ece2;
+    --agent: #2f6f4f; --agent-soft: #e8f2ec; --warn: #8a2b2b; --warn-soft: #f7eaea;
+    --code-bg: #f4f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161513; --panel: #1f1d1a; --ink: #ece7df; --muted: #a39b8f;
+      --line: #332f2a; --accent: #d1a06a; --accent-soft: #2a241d;
+      --agent: #7fc0a0; --agent-soft: #1e2a24; --warn: #e09090; --warn-soft: #2d1f1f;
+      --code-bg: #242119;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161513; --panel: #1f1d1a; --ink: #ece7df; --muted: #a39b8f;
+    --line: #332f2a; --accent: #d1a06a; --accent-soft: #2a241d;
+    --agent: #7fc0a0; --agent-soft: #1e2a24; --warn: #e09090; --warn-soft: #2d1f1f;
+    --code-bg: #242119;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.7 -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    padding: 40px 16px 80px;
+  }
+  main { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 26px; letter-spacing: -.02em; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 46px 0 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h2 .why { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+  p.lead { color: var(--muted); margin: 0; }
+  .links { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .links a { color: var(--accent); }
+  code, .mono { font-family: "Cascadia Mono", Consolas, "D2Coding", monospace; font-size: 13px; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 0; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  td.mono { white-space: nowrap; }
+  .note { color: var(--muted); font-size: 13.5px; margin-top: 12px; }
+  .seq { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-top: 8px; }
+  .seq ol { margin: 0; padding-left: 20px; }
+  .seq li { margin-bottom: 9px; font-size: 14px; }
+  .seq li b { font-weight: 600; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+  @media (max-width: 720px) { .split { grid-template-columns: 1fr; } }
+  .box { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 14px 18px; }
+  .box h3 { margin: 0 0 8px; font-size: 14px; }
+  .box ul { margin: 0; padding-left: 18px; }
+  .box li { margin-bottom: 6px; font-size: 13.5px; }
+  footer { margin-top: 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>심사역 에이전트 아키텍처</h1>
+  <p class="lead">모듈 구조 · 호출 경로 · 확장 지점 — 코드를 고칠 사람을 위한 문서</p>
+  <p class="links">
+    개념·기능 요약 → <a href="reviewer_agent_overview.html">reviewer_agent_overview.html</a> ·
+    가져가는 법 → <a href="reviewer_panel_handoff.md">reviewer_panel_handoff.md</a> ·
+    측정 이력 → <a href="reviewer_panel_current_state.md">reviewer_panel_current_state.md</a>
+  </p>
+
+  <h2>레이어 <span class="why">— 위에서 아래로만 의존한다. 아래 계층은 위를 모른다</span></h2>
+  <svg viewBox="0 0 940 520" role="img" aria-label="파이프라인에서 패널, 게이트웨이, 프로바이더를 거쳐 백엔드로 내려가는 레이어 구조와, 도구 계층이 옆에서 붙는 구조">
+    <defs>
+      <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <g font-family="-apple-system, Segoe UI, Malgun Gothic, sans-serif">
+
+      <rect x="16" y="12" width="600" height="56" rx="7" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="34" y="36" font-size="13.5" font-weight="700" fill="var(--ink)">오케스트레이션</text>
+      <text x="34" y="55" font-size="12.5" fill="var(--muted)" class="mono">pipeline.py — extract → prefetch → panel → sections → factcheck → render</text>
+
+      <path d="M316 68 L316 88" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a2)" color="var(--muted)" fill="none"/>
+
+      <rect x="16" y="92" width="600" height="96" rx="7" fill="var(--agent-soft)" stroke="var(--agent)" stroke-opacity=".45"/>
+      <text x="34" y="116" font-size="13.5" font-weight="700" fill="var(--agent)">패널 — 심사역 5명을 돌린다</text>
+      <text x="34" y="135" font-size="12.5" fill="var(--muted)" class="mono">narrative/panel.py :: run_panel</text>
+      <text x="34" y="156" font-size="12" fill="var(--ink)">_run_initial ×5 (병렬, 도구 있음)  →  _run_revision ×5 (도구 없음)</text>
+      <text x="34" y="175" font-size="12" fill="var(--muted)">personas.py (성향 로드) · prompts.py (시스템/사용자 프롬프트 조립)</text>
+
+      <path d="M316 188 L316 208" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a2)" color="var(--muted)" fill="none"/>
+
+      <rect x="16" y="212" width="600" height="76" rx="7" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="34" y="236" font-size="13.5" font-weight="700" fill="var(--ink)">게이트웨이 — 한 번의 호출을 책임진다</text>
+      <text x="34" y="255" font-size="12.5" fill="var(--muted)" class="mono">narrative/claude_client.py</text>
+      <text x="34" y="275" font-size="12" fill="var(--ink)">call_structured (도구 없음) · call_structured_with_tools (에이전트 루프)</text>
+
+      <path d="M316 288 L316 308" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a2)" color="var(--muted)" fill="none"/>
+
+      <rect x="16" y="312" width="600" height="76" rx="7" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="34" y="336" font-size="13.5" font-weight="700" fill="var(--ink)">프로바이더 — 백엔드 차이를 흡수한다</text>
+      <text x="34" y="355" font-size="12.5" fill="var(--muted)" class="mono">narrative/providers/{base,registry}.py</text>
+      <text x="34" y="375" font-size="12" fill="var(--ink)">ProviderCapabilities로 "이 백엔드가 뭘 할 수 있나"를 선언한다</text>
+
+      <path d="M316 388 L316 408" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a2)" color="var(--muted)" fill="none"/>
+
+      <g font-size="12">
+        <rect x="16" y="412" width="190" height="92" rx="7" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="30" y="434" font-size="12.5" font-weight="600" fill="var(--ink)">claude_cli.py</text>
+        <text x="30" y="452" fill="var(--muted)">구독 인증 · 현재 기본값</text>
+        <text x="30" y="470" fill="var(--muted)">tools=False</text>
+        <text x="30" y="488" fill="var(--agent)">embedded_skill_tools=True</text>
+
+        <rect x="222" y="412" width="190" height="92" rx="7" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="236" y="434" font-size="12.5" font-weight="600" fill="var(--ink)">anthropic_provider.py</text>
+        <text x="236" y="452" fill="var(--muted)">API 키 · 유료</text>
+        <text x="236" y="470" fill="var(--muted)">tools=True</text>
+        <text x="236" y="488" fill="var(--muted)">native_tool_loop=True</text>
+
+        <rect x="428" y="412" width="188" height="92" rx="7" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="442" y="434" font-size="12.5" font-weight="600" fill="var(--ink)">openai_compat.py</text>
+        <text x="442" y="452" fill="var(--muted)">Ollama / 호환 엔드포인트</text>
+        <text x="442" y="470" fill="var(--muted)">오프라인용</text>
+      </g>
+
+      <rect x="648" y="92" width="276" height="412" rx="7" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="4 3"/>
+      <text x="666" y="116" font-size="13.5" font-weight="700" fill="var(--ink)">도구 계층</text>
+      <text x="666" y="134" font-size="12.5" fill="var(--muted)" class="mono">tools/</text>
+      <g font-size="12" fill="var(--ink)">
+        <text x="666" y="162">registry.py — 도구 정의·호출 기록</text>
+        <text x="666" y="184">context.py — 저장소 묶음(live/mock)</text>
+        <text x="666" y="206">precedents.py — 선례 558장 검색</text>
+        <text x="666" y="228">investment_db.py — 내부 포트폴리오</text>
+        <text x="666" y="250">dart_*.py — 공시·경쟁사 재무</text>
+        <text x="666" y="272">web_search.py — 웹검색(≤4회)</text>
+      </g>
+      <line x1="666" y1="292" x2="906" y2="292" stroke="var(--line)"/>
+      <text x="666" y="316" font-size="12.5" font-weight="600" fill="var(--ink)">제어 장치</text>
+      <g font-size="12" fill="var(--muted)">
+        <text x="666" y="340">budget.py — 심사역별 예산(부모의 자식)</text>
+        <text x="666" y="362">cache.py — 같은 조회 재사용</text>
+        <text x="666" y="384">breaker.py — 반복 실패 시 차단</text>
+        <text x="666" y="406">trace.py — ToolCallRecord 적재</text>
+        <text x="666" y="428">evidence.py — 인용 ↔ 조회기록 대조</text>
+      </g>
+      <line x1="666" y1="448" x2="906" y2="448" stroke="var(--line)"/>
+      <text x="666" y="472" font-size="12.5" font-weight="600" fill="var(--ink)">데이터 (코드 아님)</text>
+      <text x="666" y="492" font-size="12" fill="var(--muted)" class="mono">data/reviewer_{personas,precedents}/</text>
+    </g>
+  </svg>
+
+  <h2>1차 심사역 1명이 도는 경로 <span class="why">— 이 시스템에서 유일하게 "에이전트"인 구간</span></h2>
+  <div class="seq">
+    <ol>
+      <li><code>panel.run_panel</code> 이 성향 5개를 로드하고 <b>스레드 5개로 병렬 제출</b>한다 (<code>submit_with_context</code> — 워커 스레드는 빈 컨텍스트로 시작하므로 감사 기록기를 명시적으로 넘긴다).</li>
+      <li><code>_run_initial_scoped</code> 가 이 심사역만의 <b>예산(<code>budget.child()</code>)·트레이스 수집기·도구 묶음</b>을 만든다. 도구 묶음에는 선례·벤치마크·포트폴리오·DART 2종이 들어가고, 웹검색은 <code>allow_search</code>일 때만 들어간다.</li>
+      <li><code>claude_client.call_structured_with_tools</code> 가 백엔드 능력을 보고 갈라진다 — <code>native_tool_loop=True</code>면 SDK 루프, 아니면 <b>자체 포터블 루프</b>.</li>
+      <li><b>현재 기본 백엔드(<code>claude_cli</code>)는 셋 다 아니다.</b> <code>tools=False</code>라 도구 정의를 넘길 수 없어서, SKILL.md 본문을 프롬프트에 심고(<code>_lookup_instructions</code>) <b>Claude Code CLI 자신의 에이전트 루프</b>가 Bash로 <code>scripts/*_cli.py</code>를 실행하게 한다. 최대 20턴.</li>
+      <li>프로바이더가 CLI 스트림을 파싱해 <b>실행된 명령에서 도구 호출을 복원</b>한다 (<code>_script_runs</code> → <code>ToolCallRecord</code>). 어떤 백엔드를 쓰든 감사 기록의 모양은 같다.</li>
+      <li>모델이 <code>ReviewerAssessment</code>(12개 항목 × 판단·확신도·근거·확인사항)를 돌려주면 <b>pydantic 검증</b>을 통과해야 한다. 실패하면 오류 내용을 알려주고 재작성시킨다.</li>
+      <li>천장(턴·예산·검색 횟수)에 닿으면 <b>오류가 아니라 라벨된 결과</b>다 — 남은 조회는 "건너뜀"으로 돌려주고 가진 것으로 마무리하게 한 뒤, <code>trace.finalize_reason</code>에 어느 천장이었는지 남긴다.</li>
+      <li>이 심사역이 실패해도 <b>패널은 계속된다</b>. <code>failed_reviewers</code>에 사유가 기록되고 나머지 4명으로 진행한다.</li>
+    </ol>
+  </div>
+  <p class="note">2차(<code>_run_revision</code>)는 <code>call_structured</code> — 도구 없는 1회 호출이다. 대신 <b>1차에서 각자 댄 근거를 시스템이 기계적으로 대조한 결과</b>(<code>confidence.render_evidence_verification</code>)를 함께 넣는다. 조회된 적 없는 선례를 인용했다면 여기서 드러난다.</p>
+
+  <h2>핵심 타입 <span class="why">— 계층 사이로 흐르는 것</span></h2>
+  <table>
+    <thead><tr><th style="width:230px">타입</th><th style="width:230px">어디에</th><th>무엇</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">ReviewerPersona</td><td class="mono">narrative/personas.py</td><td>성향 1개. JSON 파일에서 로드하며 <code>active</code> 플래그로 패널 참여 여부가 갈린다</td></tr>
+      <tr><td class="mono">ReviewerAssessment</td><td class="mono">narrative/panel.py</td><td>심사역 1명의 판단 전체. 항목마다 서술·확신도·근거·확인사항</td></tr>
+      <tr><td class="mono">PanelResult</td><td class="mono">narrative/panel.py</td><td>1차·2차 판단과 실패한 심사역 목록</td></tr>
+      <tr><td class="mono">ReviewerRunTrace</td><td class="mono">tools/trace.py</td><td>이 심사역이 한 조회·검색·턴·종료 사유. 감사의 1차 사료</td></tr>
+      <tr><td class="mono">ToolCallRecord</td><td class="mono">tools/trace.py</td><td>조회 1건. 도구·인자·상태·캐시 여부가 분리되어 있다</td></tr>
+      <tr><td class="mono">ToolContext</td><td class="mono">tools/context.py</td><td>저장소 묶음. <code>source</code>가 mock인지 live인지가 체크리스트 판정에 쓰인다</td></tr>
+      <tr><td class="mono">ProviderCapabilities</td><td class="mono">providers/base.py</td><td>백엔드가 할 수 있는 것의 선언. 호출 경로가 여기서 갈린다</td></tr>
+    </tbody>
+  </table>
+
+  <h2>확장 지점 <span class="why">— 고칠 일이 생기면 여기부터</span></h2>
+  <div class="split">
+    <div class="box">
+      <h3>코드를 안 고쳐도 되는 것</h3>
+      <ul>
+        <li><b>성향 추가·제외</b> — <code>data/reviewer_personas/</code>에 JSON 추가하거나 <code>active: false</code>. 파일 내용이 캐시 키에 들어가므로 고치면 패널 단계가 자동으로 다시 돈다</li>
+        <li><b>선례 보강</b> — <code>cards.jsonl</code>에 줄 추가. 검색 키워드는 <code>build_precedent_keywords.py</code>로 채운다</li>
+        <li><b>심사역 지침</b> — <code>.claude/skills/*/SKILL.md</code> 본문이 프롬프트에 그대로 들어간다. 고치면 <code>PROMPT_VERSION</code>을 올려야 캐시가 무효화된다</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>코드를 고쳐야 하는 것</h3>
+      <ul>
+        <li><b>도구 추가</b> — <code>tools/registry.py</code>에 정의, <code>scripts/&lt;이름&gt;_cli.py</code>와 SKILL.md를 함께 만든다(구독 백엔드는 스킬 경로로만 도구를 쓴다)</li>
+        <li><b>백엔드 교체</b> — <code>providers/</code>에 클래스 추가 후 <code>registry.py</code>에 등록. 상위 계층은 <code>ProviderCapabilities</code>만 보므로 패널은 손대지 않는다</li>
+        <li><b>라운드 구조 변경</b> — <code>panel.py::run_panel</code>. 순서가 코드에 고정되어 있는 유일한 곳이다</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>설계에서 반복되는 원칙 세 가지</h2>
+  <table>
+    <tbody>
+      <tr><td style="width:190px"><b>실패는 격리한다</b></td><td>심사역 1명의 실패가 리포트를 죽이지 않는다. 라운드마다 독립적으로 드롭 처리하고 사유를 남긴다. 반대로 비용 초과·카세트 불일치는 <b>반드시 전파</b>시켜 중단한다 — 조용히 넘어가면 안 되는 종류다</td></tr>
+      <tr><td><b>주장과 기록을 분리한다</b></td><td>모델이 "선례 P0141을 봤다"고 쓰는 것과 실제로 조회한 것은 다른 사건이다. <code>trace</code>에 남은 조회 기록과 대조해야 근거로 인정된다</td></tr>
+      <tr><td><b>천장은 라벨이지 예외가 아니다</b></td><td>턴·예산·검색 한도에 닿으면 가진 것으로 마무리하게 하고 어느 천장이었는지 기록한다. 리포트가 통째로 사라지는 것보다 "여기까지만 봤다"가 쓸모 있다</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    코드 기준 커밋 <code>1628b12</code> · 리포트 1편 = 모델 호출 13회 · 테스트 902개(네트워크 호출 0)
+  </footer>
+</main>
+</body>
+</html>

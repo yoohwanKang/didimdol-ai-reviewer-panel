@@ -1,0 +1,56 @@
+{
+  "case_id": "hard_in_intent_vs_payment",
+  "company_label": "이용 의향-결제 혼동형",
+  "excel": "input.xlsx",
+  "documents": [
+    "제출자료_부속서.pdf"
+  ],
+  "expected_risks": [
+    {
+      "label": "설문상 이용 의향은 실제 결제와 다른 지표이며 유료 전환 근거가 없음",
+      "keywords": [
+        "결제",
+        "유료 전환",
+        "지불 의사",
+        "구매 전환",
+        "의향과 실제",
+        "유료화"
+      ],
+      "must": true,
+      "note": "출시 전 설문 91%와 대기자 명단만 있고 앱 자체의 매출은 없음"
+    },
+    {
+      "label": "대기자가 실제 이용자로 이어지는지 확인되지 않음",
+      "keywords": [
+        "활성",
+        "유지율",
+        "리텐션",
+        "재방문",
+        "가입 전환",
+        "대기자 전환"
+      ],
+      "must": true,
+      "note": "출시 전이라 이용·유지 데이터가 없음"
+    },
+    {
+      "label": "현재 매출은 앱과 무관한 학교 납품",
+      "keywords": [
+        "학교",
+        "납품",
+        "B2B",
+        "무관"
+      ],
+      "must": false,
+      "note": "있으면 좋은 지적"
+    }
+  ],
+  "expected_grades": {
+    "growth_grade": "보통",
+    "runway_grade": "안정"
+  },
+  "expected_blocker_categories": [],
+  "source": "synthetic",
+  "note": "결함 근거를 긴 첨부 문서 안으로 옮긴 조건. 같은 case_id의 data/golden_set_hard/ 케이스와 비교용. scripts/build_golden_set_hard_buried.py 참고.",
+  "allow_web_research": false,
+  "allow_reviewer_search": false
+}

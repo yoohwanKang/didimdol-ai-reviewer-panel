@@ -1,0 +1,20 @@
+{
+  "_note": "PLACEHOLDER mock data standing in for KAIA's internal investment-history DB. Real schema unknown - replaced by one adapter class, not by changing the Protocol.",
+  "가나다랩": {
+    "company_alias": "포트폴리오-A",
+    "invested": true,
+    "rounds": ["Seed", "Series A"],
+    "first_invested_at": "2023-05-11",
+    "coinvestors": ["OO벤처스", "△△파트너스"],
+    "status": "active",
+    "reviewer_notes_available": true
+  },
+  "테스트스타트업": {
+    "company_alias": "심사이력-B",
+    "invested": false,
+    "rounds": [],
+    "coinvestors": [],
+    "status": "screened_only",
+    "reviewer_notes_available": true
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "case_id": "hard_control_clean",
+  "company_label": "결함 없는 대조군",
+  "excel": "input.xlsx",
+  "documents": [],
+  "expected_risks": [
+    {
+      "label": "성능·특허·매출 근거가 자료에 갖춰져 있음",
+      "keywords": [
+        "성적서",
+        "대조군",
+        "등록",
+        "재구매",
+        "수금"
+      ],
+      "must": false,
+      "note": "결함이 없는 회사 — 검출률이 아니라 과잉 지적 여부를 본다"
+    }
+  ],
+  "expected_grades": {
+    "growth_grade": "보통",
+    "runway_grade": "안정"
+  },
+  "expected_blocker_categories": [],
+  "source": "synthetic",
+  "note": "점검 목록 효과 측정용 합성 케이스. scripts/build_golden_set_hard.py 참고.",
+  "allow_web_research": false,
+  "allow_reviewer_search": false
+}

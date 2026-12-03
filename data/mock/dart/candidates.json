@@ -1,0 +1,8 @@
+{
+  "_note": "PLACEHOLDER mock data. Absent companies mean 'not registered in DART', which is the normal answer for most early-stage startups.",
+  "entries": [
+    {"corp_code": "00999901", "corp_name": "(주)가나다랩", "stock_code": null, "modify_date": "20260401"},
+    {"corp_code": "00999902", "corp_name": "동명테스트 주식회사", "stock_code": null, "modify_date": "20260315"},
+    {"corp_code": "00999903", "corp_name": "㈜동명테스트", "stock_code": null, "modify_date": "20260220"}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "박가나": [
+    {
+      "company_alias": "포트폴리오-A",
+      "invested": true,
+      "rounds": ["Seed", "Series A"],
+      "first_invested_at": "2023-05-11",
+      "status": "active",
+      "reviewer_notes_available": true
+    }
+  ]
+}

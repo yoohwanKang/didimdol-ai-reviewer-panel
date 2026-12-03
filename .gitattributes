@@ -1,0 +1,9 @@
+# reportlab이 만든 PDF는 앞부분에 NUL이 없어 git이 텍스트로 오판한다.
+# 그대로 두면 체크아웃 때 줄바꿈이 변환돼 파일이 깨지고, 그 PDF를 쓰는
+# 결함 매장 세트(data/golden_set_hard_buried/)는 조용히 측정 불능이 된다.
+*.pdf binary
+*.xlsx binary
+*.xlsm binary
+*.docx binary
+*.hwp binary
+*.hwpx binary

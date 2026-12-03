@@ -1,0 +1,11 @@
+{
+  "00999901:2025": {
+    "bsns_year": "2025",
+    "fs_div": "OFS",
+    "accounts": [
+      {"account_nm": "매출액", "sj_div": "IS", "thstrm_amount": "2,400,000,000", "frmtrm_amount": "1,500,000,000", "bfefrmtrm_amount": "800,000,000"},
+      {"account_nm": "영업이익", "sj_div": "IS", "thstrm_amount": "-600,000,000", "frmtrm_amount": "-750,000,000", "bfefrmtrm_amount": "-500,000,000"},
+      {"account_nm": "자산총계", "sj_div": "BS", "thstrm_amount": "3,100,000,000", "frmtrm_amount": "2,800,000,000", "bfefrmtrm_amount": "1,900,000,000"}
+    ]
+  }
+}

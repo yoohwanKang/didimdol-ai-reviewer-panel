@@ -1,0 +1,8 @@
+{
+  "OO벤처스": {
+    "investor_name": "OO벤처스",
+    "coinvested_count": 4,
+    "companies": ["포트폴리오-A", "포트폴리오-C", "포트폴리오-F", "포트폴리오-K"],
+    "first_coinvested_at": "2022-02-18"
+  }
+}

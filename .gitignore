@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Secrets
+.env
+
+# Generated reports - sensitive investor/startup data, never commit
+outputs/
+
+# Editor/OS
+.vscode/
+.idea/
+Thumbs.db
+
+# Test artifacts
+.pytest_cache/
+
+# Derived caches - re-downloadable, and the corpCode dump is 30MB unzipped
+data/.dart_cache/
+data/.tool_cache/
+
+# Run store: stage artifacts and manifests hold startup financials and the
+# reviewers' own assessments. Same sensitivity as outputs/, never commit.
+data/runs/
+
+# Feedback entries: each one stores a report's section text before and after a
+# person edited it, plus the company and the operator's name. Same sensitivity
+# as outputs/ - it is customer content, not a fixture, never commit.
+data/feedback/
+
+# 평가 산출물 — 케이스와 카세트는 자산이므로 커밋하지만, 생성된 문서는 아닙니다.
+data/golden_set/_out/
+
+# 개인별 로컬 권한 설정 — settings.json(공유용)과 달리 커밋 대상 아님
+.claude/settings.local.json

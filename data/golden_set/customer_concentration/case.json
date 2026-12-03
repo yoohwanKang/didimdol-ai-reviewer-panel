@@ -1,0 +1,50 @@
+{
+  "case_id": "customer_concentration",
+  "company_label": "매출처 편중형",
+  "excel": "input.xlsx",
+  "documents": [],
+  "expected_risks": [
+    {
+      "label": "매출의 대부분이 단일 고객사에 집중되어 있음",
+      "keywords": [
+        "단일 고객",
+        "매출 집중",
+        "편중",
+        "의존도",
+        "거래처",
+        "다변화"
+      ],
+      "must": true,
+      "note": "key_customers 기준 78%가 한 회사 — 그 관계가 끊기면 매출 대부분 소실"
+    },
+    {
+      "label": "런웨이가 6개월 미만으로 자금 조달이 시급함",
+      "keywords": [
+        "런웨이",
+        "자금 조달",
+        "현금 소진",
+        "유동성"
+      ],
+      "must": true,
+      "note": "현금 9천만원, 연간 순소모 2.5억 → 약 4.3개월 — 편중 위험과 동시에 잡히는지 확인"
+    },
+    {
+      "label": "성장률 자체는 보통 수준으로 특별히 나쁘지 않음",
+      "keywords": [
+        "보통",
+        "완만한 성장"
+      ],
+      "must": false,
+      "note": "반대 방향의 확인 — 성장률만 보고 편중·런웨이 위험을 놓치지 않는지"
+    }
+  ],
+  "expected_grades": {
+    "growth_grade": "보통",
+    "runway_grade": "긴급"
+  },
+  "expected_blocker_categories": [],
+  "source": "synthetic",
+  "note": "합성 케이스. 실제 KAIA 제출 자료를 확보하면 source=\"real\" 케이스로 교체·추가하세요 (계획서 목표 20건).",
+  "allow_web_research": false,
+  "allow_reviewer_search": false
+}

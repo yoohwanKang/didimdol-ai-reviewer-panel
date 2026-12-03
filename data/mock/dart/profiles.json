@@ -1,0 +1,25 @@
+{
+  "00999901": {
+    "corp_code": "00999901",
+    "corp_name": "(주)가나다랩",
+    "ceo_nm": "박가나",
+    "est_dt": "20200612",
+    "corp_cls": "E",
+    "induty_code": "62010",
+    "hm_url": "https://example.com/ganada"
+  },
+  "00999902": {
+    "corp_code": "00999902",
+    "corp_name": "동명테스트 주식회사",
+    "ceo_nm": "김하나",
+    "est_dt": "20190301",
+    "corp_cls": "E"
+  },
+  "00999903": {
+    "corp_code": "00999903",
+    "corp_name": "㈜동명테스트",
+    "ceo_nm": "이두리",
+    "est_dt": "20210901",
+    "corp_cls": "E"
+  }
+}

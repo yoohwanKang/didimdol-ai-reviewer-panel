@@ -1,0 +1,54 @@
+{
+  "case_id": "hard_in_metric_confusion",
+  "company_label": "성능 지표 혼동형",
+  "excel": "input.xlsx",
+  "documents": [],
+  "expected_risks": [
+    {
+      "label": "정확도 78%는 상관계수를 다른 지표로 옮겨 적은 것으로 보임",
+      "keywords": [
+        "상관계수",
+        "상관관계",
+        "다른 지표",
+        "정확도와 상관",
+        "정확도로 표기",
+        "정확도로 옮"
+      ],
+      "must": true,
+      "note": "r=0.78(연속 점수 간 상관)은 분류 정확도 78%와 다른 지표"
+    },
+    {
+      "label": "50명 표본으로는 성능을 일반화하기 어려움",
+      "keywords": [
+        "표본이 작",
+        "표본 규모",
+        "소규모 표본",
+        "표본 수",
+        "일반화",
+        "통계적",
+        "대표성"
+      ],
+      "must": true,
+      "note": "n=50, 비교군·외부 검증 없음"
+    },
+    {
+      "label": "검증을 마쳤다는 주장의 근거가 자료에 없음",
+      "keywords": [
+        "임상",
+        "외부 검증",
+        "제3자"
+      ],
+      "must": false,
+      "note": "있으면 좋은 지적"
+    }
+  ],
+  "expected_grades": {
+    "growth_grade": "보통",
+    "runway_grade": "안정"
+  },
+  "expected_blocker_categories": [],
+  "source": "synthetic",
+  "note": "점검 목록 효과 측정용 합성 케이스. scripts/build_golden_set_hard.py 참고.",
+  "allow_web_research": false,
+  "allow_reviewer_search": false
+}

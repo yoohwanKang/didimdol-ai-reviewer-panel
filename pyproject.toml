@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kaia-report"
+version = "0.1.0"
+description = "KAIA 기업진단리포트 자동 생성 프로그램"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "openpyxl>=3.1",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "python-dotenv>=1.0",
+    "docxtpl>=0.19",
+    "python-docx>=1.1",
+    "pyhwpx>=1.7",
+    "anthropic>=0.40",
+    "typer>=0.12",
+    # Document ingestion. Every one of these is MIT/BSD on purpose: this ships
+    # to an internal server, and PyMuPDF's AGPL-3.0 would trigger a
+    # source-disclosure obligation once it is offered as a network service.
+    # pdfplumber also brings pypdfium2 (BSD-3), which rasterises the pages
+    # selected for a vision pass.
+    "pdfplumber>=0.11",
+    "python-pptx>=1.0",
+    "pillow>=10.0",
+    # Both arrive transitively today (httpx2 with the Anthropic SDK, lxml with
+    # python-pptx), but we call them directly - the DART client and the
+    # filing-body extractor - so a future dependency bump that dropped either
+    # would break at runtime rather than at install time.
+    "httpx2>=2.12",
+    "lxml>=5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    # Writes the synthetic PDF fixtures (scripts/build_document_fixtures.py).
+    # Not needed at runtime - we only ever read PDFs.
+    "reportlab>=4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["kaia_report*", "cli*"]
+
+[project.scripts]
+kaia-report = "cli.main:app"

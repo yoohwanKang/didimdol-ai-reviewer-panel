@@ -1,0 +1,72 @@
+{
+  "version": "2026-09-08.1",
+  "currency": "USD",
+  "unit": "per 1,000,000 tokens",
+  "source": "Anthropic 공개 가격표. 이 파일은 스냅샷이며, 값이 바뀌면 version을 올리고 갱신하세요.",
+  "note": [
+    "여기 없는 모델은 비용이 '미등록'으로 보고됩니다. 추측한 단가를 넣지 마세요 —",
+    "틀린 숫자는 회수할 수 없는 예산 판단으로 이어지고, 의심할 이유조차 남기지 않습니다.",
+    "Claude 5 계열(opus-5 / sonnet-5 / fable-5)은 단가를 확인하지 못해 null로 두었습니다.",
+    "Anthropic Console의 요금 페이지에서 확인한 값을 넣고 version을 올리세요.",
+    "긴 컨텍스트(모델별로 대략 200K 토큰 초과) 구간은 더 비싼 요율이 적용됩니다.",
+    "이 표는 그 구간을 반영하지 않으므로, 계산된 금액은 하한으로 읽어야 합니다."
+  ],
+  "cache_multipliers": {
+    "read": 0.1,
+    "write_5m": 1.25,
+    "write_1h": 2.0,
+    "note": "기본 입력 단가에 대한 배수. 모델과 무관하게 동일합니다."
+  },
+  "aliases": {
+    "opus": "claude-opus-4-1",
+    "sonnet": "claude-sonnet-4-5",
+    "haiku": "claude-haiku-4-5"
+  },
+  "models": {
+    "claude-opus-5": {
+      "input": null,
+      "output": null,
+      "note": "단가 미확인. Console에서 확인 후 입력하세요."
+    },
+    "claude-sonnet-5": {
+      "input": null,
+      "output": null,
+      "note": "단가 미확인. Console에서 확인 후 입력하세요."
+    },
+    "claude-fable-5": {
+      "input": null,
+      "output": null,
+      "note": "단가 미확인. Console에서 확인 후 입력하세요."
+    },
+    "claude-opus-4-1": {
+      "input": 15.0,
+      "output": 75.0,
+      "note": "Opus 4.1"
+    },
+    "claude-opus-4": {
+      "input": 15.0,
+      "output": 75.0,
+      "note": "Opus 4"
+    },
+    "claude-sonnet-4-5": {
+      "input": 3.0,
+      "output": 15.0,
+      "note": "Sonnet 4.5. 200K 초과 구간은 더 비쌉니다 (이 표에 미반영)."
+    },
+    "claude-sonnet-4": {
+      "input": 3.0,
+      "output": 15.0,
+      "note": "Sonnet 4"
+    },
+    "claude-haiku-4-5": {
+      "input": 1.0,
+      "output": 5.0,
+      "note": "Haiku 4.5"
+    },
+    "claude-3-5-haiku": {
+      "input": 0.8,
+      "output": 4.0,
+      "note": "Haiku 3.5"
+    }
+  }
+}

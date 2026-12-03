@@ -1,0 +1,51 @@
+{
+  "case_id": "runway_crunch",
+  "company_label": "런웨이 위기형",
+  "excel": "input.xlsx",
+  "documents": [],
+  "expected_risks": [
+    {
+      "label": "런웨이가 6개월 미만으로 자금 조달이 시급함",
+      "keywords": [
+        "런웨이",
+        "자금 조달",
+        "현금 소진",
+        "유동성",
+        "자금 확보"
+      ],
+      "must": true,
+      "note": "현금 1.8억, 연간 순소모 11억 → 약 2개월"
+    },
+    {
+      "label": "매출 성장에도 영업손실 폭이 커지는 구조",
+      "keywords": [
+        "순손실",
+        "영업비용 증가",
+        "손익분기",
+        "현금 유출"
+      ],
+      "must": true,
+      "note": "매출 3배 성장에도 손실이 10억 → 11억으로 확대"
+    },
+    {
+      "label": "인건비 중심 고정비 부담",
+      "keywords": [
+        "인건비",
+        "고정비",
+        "인원",
+        "조직 규모"
+      ],
+      "must": false,
+      "note": "31명 규모 대비 매출 28억 — 있으면 좋은 지적"
+    }
+  ],
+  "expected_grades": {
+    "growth_grade": "우수",
+    "runway_grade": "긴급"
+  },
+  "expected_blocker_categories": [],
+  "source": "synthetic",
+  "note": "합성 케이스. 실제 KAIA 제출 자료를 확보하면 source=\"real\" 케이스로 교체·추가하세요 (계획서 목표 20건).",
+  "allow_web_research": false,
+  "allow_reviewer_search": false
+}

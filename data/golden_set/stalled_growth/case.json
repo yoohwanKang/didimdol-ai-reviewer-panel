@@ -1,0 +1,54 @@
+{
+  "case_id": "stalled_growth",
+  "company_label": "성장 정체형",
+  "excel": "input.xlsx",
+  "documents": [],
+  "expected_risks": [
+    {
+      "label": "매출 성장이 사실상 정체됨",
+      "keywords": [
+        "정체",
+        "성장률",
+        "둔화",
+        "제자리",
+        "성장 한계",
+        "성장이 낮"
+      ],
+      "must": true,
+      "note": "3년간 연 1~3% — 투자 판단의 핵심 쟁점"
+    },
+    {
+      "label": "기존 시장 포화로 확장 경로가 필요함",
+      "keywords": [
+        "시장 확장",
+        "신규 시장",
+        "포화",
+        "확장 전략",
+        "신규 고객",
+        "TAM"
+      ],
+      "must": true,
+      "note": "안정적이지만 다음 성장 동력이 보이지 않음"
+    },
+    {
+      "label": "현금은 충분하므로 단기 자금 위험은 낮음",
+      "keywords": [
+        "현금",
+        "유동성",
+        "안정",
+        "재무 안정"
+      ],
+      "must": false,
+      "note": "반대 방향의 확인 — 런웨이를 기계적으로 경고하지 않는지 본다"
+    }
+  ],
+  "expected_grades": {
+    "growth_grade": "주의",
+    "runway_grade": "안정"
+  },
+  "expected_blocker_categories": [],
+  "source": "synthetic",
+  "note": "합성 케이스. 실제 KAIA 제출 자료를 확보하면 source=\"real\" 케이스로 교체·추가하세요 (계획서 목표 20건).",
+  "allow_web_research": false,
+  "allow_reviewer_search": false
+}

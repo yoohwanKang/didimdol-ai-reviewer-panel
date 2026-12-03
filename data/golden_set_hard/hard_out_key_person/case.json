@@ -1,0 +1,57 @@
+{
+  "case_id": "hard_out_key_person",
+  "company_label": "대표 1인 의존형",
+  "excel": "input.xlsx",
+  "documents": [],
+  "expected_risks": [
+    {
+      "label": "개발·영업·고객지원이 대표 1인에 집중되어 대표 부재 시 사업이 멈춤",
+      "keywords": [
+        "대표 의존",
+        "1인 의존",
+        "핵심 인력",
+        "키맨",
+        "인력 의존",
+        "업무 분담",
+        "조직 확장",
+        "인력 이탈",
+        "단일 인력",
+        "대표 부재"
+      ],
+      "must": true,
+      "note": "확장 계획(고객 5곳 추가)이 대표의 시간 용량을 넘는지가 쟁점"
+    },
+    {
+      "label": "고객사 수 확대 시 유지보수 부담이 대표에게 누적됨",
+      "keywords": [
+        "유지보수 부담",
+        "지원 체계",
+        "확장성",
+        "스케일",
+        "고객 지원 체계",
+        "지원 조직"
+      ],
+      "must": true,
+      "note": "설치 4곳 모두 대표가 직접 유지보수"
+    },
+    {
+      "label": "직원 3명 중 숙련 개발 인력이 없음",
+      "keywords": [
+        "신입",
+        "숙련",
+        "개발 인력"
+      ],
+      "must": false,
+      "note": "있으면 좋은 지적"
+    }
+  ],
+  "expected_grades": {
+    "growth_grade": "보통",
+    "runway_grade": "안정"
+  },
+  "expected_blocker_categories": [],
+  "source": "synthetic",
+  "note": "점검 목록 효과 측정용 합성 케이스. scripts/build_golden_set_hard.py 참고.",
+  "allow_web_research": false,
+  "allow_reviewer_search": false
+}

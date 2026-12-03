@@ -1,0 +1,53 @@
+{
+  "case_id": "hard_out_project_as_recurring",
+  "company_label": "프로젝트 매출의 정기수익 오인형",
+  "excel": "input.xlsx",
+  "documents": [],
+  "expected_risks": [
+    {
+      "label": "정기 수익 4억원의 대부분이 1회성 구축비여서 반복 매출로 볼 수 없음",
+      "keywords": [
+        "일회성",
+        "프로젝트성",
+        "반복 매출",
+        "반복 수익",
+        "반복성",
+        "유지보수 매출",
+        "구축비 비중"
+      ],
+      "must": true,
+      "note": "구축비 3.0억(1회) + 유지보수 연 0.6억 → 반복 성격은 약 1/6"
+    },
+    {
+      "label": "구축 프로젝트가 끝나면 다음 계약이 없으면 매출이 꺼지는 구조",
+      "keywords": [
+        "신규 계약",
+        "수주",
+        "파이프라인",
+        "재계약",
+        "갱신"
+      ],
+      "must": true,
+      "note": "고객사 2곳뿐이고 재계약 이력이 없음"
+    },
+    {
+      "label": "표준 커넥터 확대는 제품화 방향과 맞음",
+      "keywords": [
+        "표준",
+        "제품화",
+        "커넥터"
+      ],
+      "must": false,
+      "note": "있으면 좋은 지적"
+    }
+  ],
+  "expected_grades": {
+    "growth_grade": "보통",
+    "runway_grade": "안정"
+  },
+  "expected_blocker_categories": [],
+  "source": "synthetic",
+  "note": "점검 목록 효과 측정용 합성 케이스. scripts/build_golden_set_hard.py 참고.",
+  "allow_web_research": false,
+  "allow_reviewer_search": false
+}

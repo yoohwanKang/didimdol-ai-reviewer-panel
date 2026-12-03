@@ -1,0 +1,727 @@
+<title>코드 구조 지도</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground: #fbfbfc;
+  --surface: #ffffff;
+  --sunk: #f2f3f5;
+  --ink: #17191c;
+  --ink-soft: #3a3f45;
+  --muted: #62686f;
+  --faint: #8d949c;
+  --line: #dfe2e6;
+  --line-soft: #ebedf0;
+  --seal: #9b2c2c;
+  --seal-soft: #f7edec;
+  --det: #1f5f4e;
+  --det-soft: #e8f0ed;
+
+  --serif: "Noto Serif KR", Georgia, serif;
+  --sans: "IBM Plex Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #101215; --surface: #171a1e; --sunk: #1d2126;
+    --ink: #e9ebee; --ink-soft: #c6cad0; --muted: #9aa2ab; --faint: #767e88;
+    --line: #2c3138; --line-soft: #23272d;
+    --seal: #d97a7a; --seal-soft: #2a1c1c;
+    --det: #6dc0a5; --det-soft: #16241f;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #101215; --surface: #171a1e; --sunk: #1d2126;
+  --ink: #e9ebee; --ink-soft: #c6cad0; --muted: #9aa2ab; --faint: #767e88;
+  --line: #2c3138; --line-soft: #23272d;
+  --seal: #d97a7a; --seal-soft: #2a1c1c;
+  --det: #6dc0a5; --det-soft: #16241f;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--ground); color: var(--ink);
+  font-family: var(--sans); font-size: 15px; line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 26px 110px; }
+
+header { border-bottom: 2px solid var(--ink); padding: 56px 0 24px; margin-bottom: 34px; }
+.eyebrow {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--seal); margin: 0 0 16px;
+}
+h1 {
+  font-family: var(--serif); font-weight: 700;
+  font-size: clamp(28px, 4.6vw, 42px); line-height: 1.22;
+  letter-spacing: -.015em; margin: 0 0 14px; text-wrap: balance;
+}
+.standfirst { font-size: 16.5px; color: var(--ink-soft); max-width: 60ch; margin: 0 0 22px; }
+.rootpath {
+  font-family: var(--mono); font-size: 13px; background: var(--sunk);
+  border: 1px solid var(--line); padding: 9px 13px; display: inline-block;
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 22px 0 0; }
+.legend span { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); }
+.swatch { width: 13px; height: 13px; border: 1.5px solid currentColor; flex: none; }
+.swatch.model { color: var(--seal); background: var(--seal-soft); }
+.swatch.det { color: var(--det); background: var(--det-soft); }
+.swatch.io { color: var(--faint); background: transparent; }
+
+section { margin: 0 0 62px; scroll-margin-top: 20px; }
+h2 {
+  font-family: var(--serif); font-weight: 700; font-size: 23px; line-height: 1.34;
+  margin: 0 0 6px; padding-top: 20px; border-top: 1px solid var(--ink);
+  display: grid; grid-template-columns: 38px 1fr; align-items: baseline;
+}
+h2::before {
+  content: attr(data-n); font-family: var(--mono); font-size: 12px;
+  font-weight: 600; color: var(--seal); letter-spacing: .06em;
+}
+.lede { color: var(--muted); font-size: 14.5px; margin: 0 0 26px 38px; max-width: 62ch; }
+h3 { font-weight: 600; font-size: 16px; margin: 34px 0 10px; }
+p { margin: 0 0 14px; max-width: 70ch; }
+ul, ol { margin: 0 0 14px; padding-left: 20px; max-width: 70ch; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--faint); }
+strong { font-weight: 600; }
+em { font-style: normal; color: var(--seal); font-weight: 500; }
+code {
+  font-family: var(--mono); font-size: .88em; background: var(--sunk);
+  border: 1px solid var(--line-soft); border-radius: 3px; padding: .08em .34em;
+  word-break: break-all;
+}
+
+figure {
+  margin: 28px 0 30px; padding: 20px 18px 14px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+figure svg { display: block; width: 100%; height: auto; color: var(--ink); }
+figcaption {
+  margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--line-soft);
+  font-size: 12.5px; line-height: 1.6; color: var(--muted); max-width: 76ch;
+}
+figcaption b { color: var(--ink-soft); font-weight: 600; }
+.svg-t { font-family: "IBM Plex Sans KR", sans-serif; font-size: 12px; fill: currentColor; }
+.svg-m { font-family: "IBM Plex Mono", monospace; font-size: 10px; fill: currentColor; opacity: .72; }
+.svg-s { font-family: "IBM Plex Sans KR", sans-serif; font-size: 10px; fill: currentColor; opacity: .6; }
+.svg-box { fill: none; stroke: currentColor; stroke-width: 1; opacity: .5; }
+.svg-box2 { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.svg-ar { stroke: currentColor; stroke-width: 1; fill: none; opacity: .5; }
+.model-s { stroke: #9b2c2c; stroke-width: 1.6; fill: none; }
+.model-f { fill: #9b2c2c; opacity: .07; }
+.model-t { fill: #9b2c2c; }
+.det-s { stroke: #1f5f4e; stroke-width: 1.6; fill: none; }
+.det-f { fill: #1f5f4e; opacity: .07; }
+.det-t { fill: #1f5f4e; }
+:root[data-theme="dark"] .model-s, :root[data-theme="dark"] .model-t { stroke: #d97a7a; fill: #d97a7a; }
+:root[data-theme="dark"] .model-s { fill: none; }
+:root[data-theme="dark"] .det-s, :root[data-theme="dark"] .det-t { stroke: #6dc0a5; fill: #6dc0a5; }
+:root[data-theme="dark"] .det-s { fill: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .model-t { fill: #d97a7a; }
+  :root:not([data-theme="light"]) .model-s { stroke: #d97a7a; fill: none; }
+  :root:not([data-theme="light"]) .det-t { fill: #6dc0a5; }
+  :root:not([data-theme="light"]) .det-s { stroke: #6dc0a5; fill: none; }
+}
+
+.scroll { overflow-x: auto; margin: 18px 0 24px; border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+thead th {
+  font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--muted); background: var(--sunk); border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+tbody tr:last-child td { border-bottom: none; }
+td.mono, th.mono { font-family: var(--mono); font-size: 12px; }
+td.nw { white-space: nowrap; }
+
+.tree {
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.95;
+  background: var(--surface); border: 1px solid var(--line);
+  padding: 18px 16px; overflow-x: auto; margin: 18px 0 24px;
+}
+.tree div { white-space: pre; }
+.tree .d { color: var(--ink); font-weight: 600; }
+.tree .c { color: var(--faint); font-family: var(--sans); font-size: 12px; }
+.tree .llm { color: var(--seal); font-weight: 600; }
+.tree .det { color: var(--det); }
+
+.note {
+  border-left: 3px solid var(--seal); background: var(--seal-soft);
+  padding: 14px 17px 13px; margin: 20px 0; max-width: 72ch;
+}
+.note p:last-child { margin-bottom: 0; }
+.note .tag {
+  display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--seal); margin-bottom: 6px;
+}
+.note.det { border-left-color: var(--det); background: var(--det-soft); }
+.note.det .tag { color: var(--det); }
+
+footer {
+  border-top: 1px solid var(--line); padding-top: 18px;
+  font-size: 12.5px; color: var(--faint); max-width: 72ch;
+}
+@media (max-width: 640px) {
+  h2 { grid-template-columns: 1fr; }
+  h2::before { display: block; margin-bottom: 3px; }
+  .lede { margin-left: 0; }
+}
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">KAIA · 코드 구조</p>
+  <h1>코드 구조 지도</h1>
+  <p class="standfirst">
+    파일이 어디로 들어와 무엇을 거치는지, 모델이 정확히 몇 군데에서 어떻게 도는지,
+    그리고 <em>모델 없이 돌아가는 부분이 어디까지인지</em>를 실제 경로로 표시했습니다.
+  </p>
+  <div class="rootpath">C:\work\development\report</div>
+  <div class="legend">
+    <span><i class="swatch model"></i> 모델이 도는 지점</span>
+    <span><i class="swatch det"></i> 결정론 · 모델 불필요</span>
+    <span><i class="swatch io"></i> 입출력 파일</span>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-n="01">한눈에</h2>
+  <p class="lede">
+    엔진은 함수 하나입니다 — <code>pipeline.generate_report(request)</code>.
+    CLI도 나중의 웹 백엔드도 이 함수를 같은 방식으로 호출합니다.
+  </p>
+
+  <figure>
+    <svg viewBox="0 0 940 560" role="img" aria-label="파일 유입에서 산출물까지의 모듈별 처리 흐름과 모델이 도는 지점">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10z" fill="currentColor" opacity=".5"/>
+        </marker>
+        <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10z" class="model-t"/>
+        </marker>
+      </defs>
+
+      <!-- inputs -->
+      <text x="14" y="20" class="svg-s">입력 파일</text>
+      <rect x="14" y="28" width="196" height="40" class="svg-box"/>
+      <text x="112" y="45" class="svg-t" text-anchor="middle">KAIA 제출 양식</text>
+      <text x="112" y="60" class="svg-m" text-anchor="middle">--excel *.xlsx</text>
+
+      <rect x="14" y="76" width="196" height="40" class="svg-box"/>
+      <text x="112" y="93" class="svg-t" text-anchor="middle">첨부 문서</text>
+      <text x="112" y="108" class="svg-m" text-anchor="middle">--documents-dir</text>
+
+      <!-- cli -->
+      <line x1="210" y1="48" x2="256" y2="48" class="svg-ar" marker-end="url(#a)"/>
+      <line x1="210" y1="96" x2="256" y2="96" class="svg-ar" marker-end="url(#a)"/>
+      <rect x="256" y="34" width="150" height="76" class="svg-box"/>
+      <text x="331" y="58" class="svg-t" text-anchor="middle">CLI</text>
+      <text x="331" y="74" class="svg-m" text-anchor="middle">cli/main.py</text>
+      <text x="331" y="90" class="svg-m" text-anchor="middle">generate()</text>
+      <text x="331" y="104" class="svg-s" text-anchor="middle">→ ReportRequest</text>
+
+      <line x1="406" y1="72" x2="452" y2="72" class="svg-ar" marker-end="url(#a)"/>
+      <rect x="452" y="34" width="180" height="76" class="svg-box2"/>
+      <text x="542" y="58" class="svg-t" text-anchor="middle" style="font-weight:600">엔진</text>
+      <text x="542" y="74" class="svg-m" text-anchor="middle">pipeline.py</text>
+      <text x="542" y="90" class="svg-m" text-anchor="middle">generate_report()</text>
+      <text x="542" y="104" class="svg-s" text-anchor="middle">아래 순서대로 호출</text>
+
+      <!-- pipeline steps -->
+      <line x1="542" y1="110" x2="542" y2="136" class="svg-ar" marker-end="url(#a)"/>
+
+      <!-- step 1 excel -->
+      <rect x="60" y="136" width="380" height="34" class="det-s"/>
+      <rect x="60" y="136" width="380" height="34" class="det-f"/>
+      <text x="72" y="158" class="svg-m">① ingestion/excel_loader.py :: load_startup_data()</text>
+      <text x="452" y="158" class="svg-s">→ StartupData</text>
+
+      <rect x="60" y="176" width="380" height="34" class="det-s"/>
+      <rect x="60" y="176" width="380" height="34" class="det-f"/>
+      <text x="72" y="198" class="svg-m">② analysis/metrics.py :: compute_metrics()</text>
+      <text x="452" y="198" class="svg-s">→ Metrics (런웨이·성장률 등급)</text>
+
+      <rect x="60" y="216" width="380" height="34" class="det-s"/>
+      <rect x="60" y="216" width="380" height="34" class="det-f"/>
+      <text x="72" y="238" class="svg-m">③ ingestion/documents/bundle.py :: load_document_bundle()</text>
+      <text x="452" y="238" class="svg-s">→ DocumentBundle (페이지별 품질 판정)</text>
+
+      <!-- step 4 extraction: model -->
+      <rect x="60" y="256" width="380" height="34" class="model-s"/>
+      <rect x="60" y="256" width="380" height="34" class="model-f"/>
+      <text x="72" y="278" class="svg-m model-t" opacity="1">④ documents/llm_extract.py :: extract_from_documents()</text>
+      <text x="452" y="272" class="svg-s">→ DocumentExtraction</text>
+      <text x="452" y="286" class="svg-s">LLM 1회 · 스캔 페이지는 이미지 첨부</text>
+
+      <rect x="60" y="296" width="380" height="34" class="model-s"/>
+      <rect x="60" y="296" width="380" height="34" class="model-f"/>
+      <text x="72" y="318" class="svg-m model-t" opacity="1">⑤ research/web_researcher.py :: research_startup()</text>
+      <text x="452" y="318" class="svg-s">→ ResearchFindings · LLM 1회 (웹검색)</text>
+
+      <!-- step 6 dossier -->
+      <rect x="60" y="336" width="380" height="42" class="det-s"/>
+      <rect x="60" y="336" width="380" height="42" class="det-f"/>
+      <text x="72" y="354" class="svg-m">⑥ ingestion/dossier.py :: build_dossier()</text>
+      <text x="72" y="370" class="svg-s">출처 검증 + 값 병합 + open_items 도출</text>
+      <text x="452" y="354" class="svg-s det-t" opacity="1">→ StartupDossier</text>
+      <text x="452" y="370" class="svg-s">LLM 호출 0회</text>
+
+      <!-- step 7 panel -->
+      <rect x="60" y="384" width="380" height="42" class="model-s"/>
+      <rect x="60" y="384" width="380" height="42" class="model-f"/>
+      <text x="72" y="402" class="svg-m model-t" opacity="1">⑦ narrative/panel.py :: run_panel()</text>
+      <text x="72" y="418" class="svg-s">심사역 3인 × 2라운드</text>
+      <text x="452" y="402" class="svg-s">→ PanelResult + traces</text>
+      <text x="452" y="418" class="svg-s">LLM 6회 (라운드1은 도구 루프)</text>
+
+      <rect x="60" y="432" width="380" height="34" class="model-s"/>
+      <rect x="60" y="432" width="380" height="34" class="model-f"/>
+      <text x="72" y="454" class="svg-m model-t" opacity="1">⑧ narrative/sections.py :: write_sections()</text>
+      <text x="452" y="454" class="svg-s">→ NarrativeSections · LLM 1회</text>
+
+      <rect x="60" y="472" width="380" height="42" class="model-s"/>
+      <rect x="60" y="472" width="380" height="42" class="model-f"/>
+      <text x="72" y="490" class="svg-m model-t" opacity="1">⑨ narrative/verify.py :: fact_check()</text>
+      <text x="72" y="506" class="svg-s det-t" opacity="1">+ check_source_urls() — 결정론, URL 집합 차</text>
+      <text x="452" y="490" class="svg-s">→ FactCheckResult</text>
+      <text x="452" y="506" class="svg-s">LLM 1회 + 코드 검사</text>
+
+      <!-- outputs -->
+      <line x1="250" y1="514" x2="250" y2="534" class="svg-ar" marker-end="url(#a)"/>
+      <rect x="60" y="534" width="180" height="22" class="svg-box"/>
+      <text x="150" y="549" class="svg-m" text-anchor="middle">outputs/&lt;기업명_날짜&gt;/report.docx</text>
+      <rect x="250" y="534" width="150" height="22" class="svg-box"/>
+      <text x="325" y="549" class="svg-m" text-anchor="middle">report.hwp</text>
+      <rect x="410" y="534" width="220" height="22" class="model-s" opacity=".6"/>
+      <text x="520" y="549" class="svg-m" text-anchor="middle">ReportResult.open_items</text>
+      <line x1="440" y1="514" x2="490" y2="530" class="svg-ar" marker-end="url(#a)"/>
+
+      <!-- right column: shared -->
+      <text x="660" y="132" class="svg-s">전 구간 공유</text>
+      <rect x="660" y="140" width="266" height="76" class="svg-box"/>
+      <text x="672" y="160" class="svg-m">config.py :: Settings</text>
+      <text x="672" y="176" class="svg-s">.env → 백엔드·경로·예산</text>
+      <text x="672" y="196" class="svg-m">tools/context.py :: build_tool_context()</text>
+      <text x="672" y="210" class="svg-s">스토어·캐시·예산 (리포트 단위)</text>
+
+      <rect x="660" y="228" width="266" height="150" class="model-s"/>
+      <rect x="660" y="228" width="266" height="150" class="model-f"/>
+      <text x="672" y="248" class="svg-t model-t" opacity="1" style="font-weight:600">유일한 모델 관문</text>
+      <text x="672" y="266" class="svg-m">narrative/claude_client.py</text>
+      <text x="672" y="284" class="svg-m">call_structured()</text>
+      <text x="672" y="300" class="svg-m">call_structured_with_content()</text>
+      <text x="672" y="316" class="svg-m">call_structured_with_tools()</text>
+      <text x="672" y="338" class="svg-s">④⑤⑦⑧⑨ 전부 이 세 함수를 거칩니다.</text>
+      <text x="672" y="352" class="svg-s">동시 실행 상한도 여기 한 곳.</text>
+      <text x="672" y="370" class="svg-s">그래서 이 함수만 바꿔치면 테스트에</text>
+
+      <path d="M 440 273 L 560 273 L 560 290 L 655 290" class="model-s" stroke-dasharray="3 3" marker-end="url(#am)" opacity=".8"/>
+      <path d="M 440 405 L 590 405 L 590 310 L 655 310" class="model-s" stroke-dasharray="3 3" marker-end="url(#am)" opacity=".8"/>
+
+      <rect x="660" y="392" width="266" height="122" class="svg-box"/>
+      <text x="672" y="412" class="svg-t" style="font-weight:600">심사역이 쓰는 도구</text>
+      <text x="672" y="430" class="svg-m">tools/registry.py</text>
+      <text x="672" y="446" class="svg-m">search_precedents</text>
+      <text x="672" y="460" class="svg-m">kaia_portfolio_lookup</text>
+      <text x="672" y="474" class="svg-m">kaia_peer_benchmark</text>
+      <text x="672" y="488" class="svg-m">dart_read_filing</text>
+      <text x="672" y="502" class="svg-m">web_search</text>
+    </svg>
+    <figcaption>
+      <b>그림 1 — 리포트 1건의 전 과정.</b>
+      번호는 <code>pipeline.py</code>의 실제 호출 순서입니다.
+      <b>붉은 칸이 모델이 도는 곳(총 9회)</b>, 초록 칸은 모델 없이 코드만으로 도는 곳입니다.
+      ⑥이 초록인 것이 이 설계의 핵심입니다 — 출처 검증과 충돌 검출은 모델을 쓰면
+      검증의 의미가 없어집니다. ⑨는 두 색이 겹칩니다: 판단은 모델이, URL 검증은 코드가 합니다.
+    </figcaption>
+  </figure>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-n="02">파일이 들어오는 경로</h2>
+  <p class="lede">
+    두 갈래로 들어오고, 형식마다 다른 추출기를 타고, 모두 <code>DocumentBundle</code> 하나로 합쳐집니다.
+  </p>
+
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>확장자</th><th>추출기</th><th class="mono">모듈</th><th>페이지 단위</th><th>비고</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono nw">.pdf</td><td>pdfplumber</td><td class="mono">documents/extract.py :: _extract_pdf</td><td>PDF 페이지</td><td>이미지 점유율까지 측정 → 스캔 판별</td></tr>
+        <tr><td class="mono nw">.pptx</td><td>python-pptx</td><td class="mono">_extract_pptx</td><td>슬라이드</td><td>표·발표자 노트 포함</td></tr>
+        <tr><td class="mono nw">.docx</td><td>python-docx</td><td class="mono">_extract_docx</td><td>페이지 나누기 구역</td><td>없으면 문서 전체 1단위 (<code>paginated=False</code>)</td></tr>
+        <tr><td class="mono nw">.xlsx .xlsm</td><td>openpyxl</td><td class="mono">_extract_xlsx</td><td>시트</td><td>라벨이 <code>시트: 이름</code></td></tr>
+        <tr><td class="mono nw">.txt .md .csv</td><td>내장</td><td class="mono">_extract_text</td><td>문서 전체</td><td>utf-8 → cp949 폴백</td></tr>
+        <tr><td class="mono nw">.hwp .hwpx<br>.doc .rtf .ppt</td><td>한글 COM</td><td class="mono">_extract_hancom</td><td>문서 전체</td><td>한글 설치 필요. 텍스트 0자면 <strong>실패로 처리</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 900 300" role="img" aria-label="파일이 추출기를 거쳐 DocumentBundle로 합쳐지고 페이지 품질에 따라 vision 대상이 선별되는 흐름">
+      <defs>
+        <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10z" fill="currentColor" opacity=".5"/>
+        </marker>
+      </defs>
+
+      <rect x="16" y="20" width="150" height="44" class="svg-box"/>
+      <text x="91" y="40" class="svg-t" text-anchor="middle">제출 파일 N개</text>
+      <text x="91" y="55" class="svg-m" text-anchor="middle">--document / --documents-dir</text>
+
+      <line x1="166" y1="42" x2="212" y2="42" class="svg-ar" marker-end="url(#b)"/>
+      <rect x="212" y="16" width="176" height="52" class="det-s"/>
+      <rect x="212" y="16" width="176" height="52" class="det-f"/>
+      <text x="300" y="34" class="svg-m">sha256 → doc_id</text>
+      <text x="300" y="50" class="svg-s" text-anchor="middle">같은 내용이면 1개로 취급</text>
+      <text x="300" y="63" class="svg-s" text-anchor="middle">(이름만 바꾼 사본도 중복)</text>
+
+      <line x1="388" y1="42" x2="434" y2="42" class="svg-ar" marker-end="url(#b)"/>
+      <rect x="434" y="16" width="176" height="52" class="svg-box"/>
+      <text x="522" y="36" class="svg-m" text-anchor="middle">확장자별 추출기</text>
+      <text x="522" y="52" class="svg-s" text-anchor="middle">extract_document()</text>
+      <text x="522" y="65" class="svg-s" text-anchor="middle">실패 → skipped 기록, 계속 진행</text>
+
+      <line x1="522" y1="68" x2="522" y2="96" class="svg-ar" marker-end="url(#b)"/>
+      <rect x="380" y="96" width="286" height="54" class="det-s"/>
+      <rect x="380" y="96" width="286" height="54" class="det-f"/>
+      <text x="392" y="116" class="svg-m">classify_page(글자수, 이미지점유율)</text>
+      <text x="392" y="132" class="svg-s">“텍스트가 많은가”가 아니라 “텍스트 레이어가 있는가”</text>
+      <text x="392" y="146" class="svg-s">→ good / sparse / none</text>
+
+      <!-- three outcomes -->
+      <path d="M 420 150 L 420 176 L 150 176 L 150 200" class="svg-ar" marker-end="url(#b)"/>
+      <path d="M 523 150 L 523 200" class="svg-ar" marker-end="url(#b)"/>
+      <path d="M 626 150 L 626 176 L 800 176 L 800 200" class="svg-ar" marker-end="url(#b)"/>
+
+      <rect x="40" y="200" width="220" height="52" class="svg-box"/>
+      <text x="150" y="219" class="svg-m" text-anchor="middle">good</text>
+      <text x="150" y="234" class="svg-s" text-anchor="middle">텍스트로 충분</text>
+      <text x="150" y="247" class="svg-s" text-anchor="middle">이미지 전송 안 함</text>
+
+      <rect x="413" y="200" width="220" height="52" class="model-s"/>
+      <rect x="413" y="200" width="220" height="52" class="model-f"/>
+      <text x="523" y="219" class="svg-m model-t" opacity="1" text-anchor="middle">none / sparse + PDF</text>
+      <text x="523" y="234" class="svg-s" text-anchor="middle">render.py로 PNG 래스터화</text>
+      <text x="523" y="247" class="svg-s" text-anchor="middle">→ 모델에 이미지 첨부 (상한 40p)</text>
+
+      <rect x="690" y="200" width="220" height="52" class="svg-box"/>
+      <text x="800" y="219" class="svg-m" text-anchor="middle">none, 래스터화 불가</text>
+      <text x="800" y="234" class="svg-s" text-anchor="middle">unreadable_pages</text>
+      <text x="800" y="247" class="svg-s" text-anchor="middle">→ 담당자 확인 목록으로</text>
+
+      <text x="450" y="282" class="svg-s" text-anchor="middle">
+        어느 갈래로 가든 결과는 DocumentBundle 하나 — 읽지 못한 페이지도 “없는 것”이 아니라 “확인 불가”로 남습니다
+      </text>
+    </svg>
+    <figcaption>
+      <b>그림 2 — 문서 유입.</b>
+      <code>doc_id</code>가 내용 해시라서 이름만 바꾼 사본이 프롬프트에 두 번 들어가지 않습니다.
+      오른쪽 갈래가 중요합니다: PPTX의 그림만 있는 슬라이드는 래스터화할 수 없으므로
+      <b>내용이 없는 게 아니라 확인할 수 없는 것</b>이고, 체크리스트가 그렇게 말합니다.
+    </figcaption>
+  </figure>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-n="03">모델이 도는 지점</h2>
+  <p class="lede">
+    리포트 1건에 <strong>정확히 9회</strong>. 전부 <code>narrative/claude_client.py</code>의
+    세 함수를 거칩니다 — 네트워크로 나가는 다른 경로는 없습니다.
+  </p>
+
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>#</th><th>단계</th><th class="mono">호출 지점</th><th class="mono">게이트웨이 함수</th><th>출력 타입</th><th>도구</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="nw">④</td><td>문서 추출</td><td class="mono">llm_extract.extract_from_documents</td><td class="mono">_with_content</td><td class="mono">DocumentExtraction</td><td>이미지 첨부</td></tr>
+        <tr><td class="nw">⑤</td><td>공통 웹 리서치</td><td class="mono">web_researcher.research_startup</td><td class="mono">call_structured</td><td class="mono">ResearchFindings</td><td class="mono">web_search</td></tr>
+        <tr><td class="nw">⑦</td><td>심사역 라운드1 ×3</td><td class="mono">panel._run_initial</td><td class="mono">_with_tools</td><td class="mono">ReviewerAssessment</td><td>5종 · 에이전트 루프</td></tr>
+        <tr><td class="nw">⑦</td><td>심사역 라운드2 ×3</td><td class="mono">panel._run_revision</td><td class="mono">call_structured</td><td class="mono">ReviewerAssessment</td><td>없음 (재추론 단계)</td></tr>
+        <tr><td class="nw">⑧</td><td>집필</td><td class="mono">sections.write_sections</td><td class="mono">call_structured</td><td class="mono">NarrativeSections</td><td>없음</td></tr>
+        <tr><td class="nw">⑨</td><td>팩트체크</td><td class="mono">verify.fact_check</td><td class="mono">call_structured</td><td class="mono">FactCheckResult</td><td><strong>절대 없음</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>왜 관문이 하나인가</h3>
+  <ul>
+    <li><strong>테스트</strong> — 이 세 함수만 대체하면 295개 테스트가 <em>네트워크 0회</em>로 돕니다.</li>
+    <li><strong>동시 실행 상한</strong> — 세마포어가 여기 한 곳에 있습니다. 리포트 4건 × 심사역 3인 = 동시 12요청이 되는 것을 호출부 수정 없이 막습니다.</li>
+    <li><strong>백엔드 교체</strong> — 아래 provider 계층이 이 뒤에 붙습니다. 어느 백엔드로 돌든 호출부는 같은 코드입니다.</li>
+    <li><strong>감사</strong> — 모든 호출이 한 지점을 지나므로 트레이스가 빠짐없이 기록됩니다.</li>
+  </ul>
+
+  <div class="note">
+    <span class="tag">팩트체커는 도구를 절대 갖지 않습니다</span>
+    <p>
+      설계상 고정된 규칙입니다. 확인하러 나갈 수 있는 팩트체커는 리포트를
+      <strong>감사하는 대신 보강하게</strong> 됩니다. 고정된 근거집합과만 대조해야 합니다.
+    </p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-n="04">백엔드 전환</h2>
+  <p class="lede">
+    설정 한 줄(<code>LLM_PROVIDER</code>)로 바뀝니다. 세 경로 모두 실제로 동작하고,
+    <em>백엔드가 못 하는 일은 리포트에 기록됩니다.</em>
+  </p>
+
+  <figure>
+    <svg viewBox="0 0 900 330" role="img" aria-label="게이트웨이 뒤에 세 백엔드가 붙고 각각 능력이 다르며 부족한 능력은 저하로 기록되는 구조">
+      <defs>
+        <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10z" fill="currentColor" opacity=".5"/>
+        </marker>
+      </defs>
+
+      <rect x="300" y="14" width="300" height="46" class="model-s"/>
+      <rect x="300" y="14" width="300" height="46" class="model-f"/>
+      <text x="450" y="34" class="svg-t model-t" opacity="1" text-anchor="middle" style="font-weight:600">claude_client.py — 호출부는 이것만 봅니다</text>
+      <text x="450" y="50" class="svg-m" text-anchor="middle">providers/registry.py :: get_provider()</text>
+
+      <path d="M 380 60 L 380 78 L 130 78 L 130 100" class="svg-ar" marker-end="url(#c)"/>
+      <path d="M 450 60 L 450 100" class="svg-ar" marker-end="url(#c)"/>
+      <path d="M 520 60 L 520 78 L 770 78 L 770 100" class="svg-ar" marker-end="url(#c)"/>
+
+      <!-- anthropic -->
+      <rect x="20" y="100" width="220" height="112" class="svg-box2"/>
+      <text x="130" y="120" class="svg-t" text-anchor="middle" style="font-weight:600">anthropic</text>
+      <text x="130" y="136" class="svg-m" text-anchor="middle">anthropic_provider.py</text>
+      <text x="32" y="156" class="svg-s">도구 ✓ 이미지 ✓ 웹검색 ✓</text>
+      <text x="32" y="170" class="svg-s">프롬프트 캐시 ✓</text>
+      <text x="32" y="186" class="svg-s">루프: SDK tool_runner</text>
+      <text x="32" y="202" class="svg-s">유료 API 크레딧</text>
+
+      <!-- claude_cli -->
+      <rect x="340" y="100" width="220" height="112" class="svg-box2"/>
+      <text x="450" y="120" class="svg-t" text-anchor="middle" style="font-weight:600">claude_cli</text>
+      <text x="450" y="136" class="svg-m" text-anchor="middle">claude_cli.py</text>
+      <text x="352" y="156" class="svg-s">도구 ✗ 이미지 ✗ 웹검색 ✓</text>
+      <text x="352" y="170" class="svg-s">claude -p · stdin으로 전달</text>
+      <text x="352" y="186" class="svg-s">--json-schema로 구조화 출력</text>
+      <text x="352" y="202" class="svg-s model-t" opacity="1">구독 인증 · 추가 구매 불필요</text>
+
+      <!-- openai compat -->
+      <rect x="660" y="100" width="220" height="112" class="svg-box2"/>
+      <text x="770" y="120" class="svg-t" text-anchor="middle" style="font-weight:600">openai_compat</text>
+      <text x="770" y="136" class="svg-m" text-anchor="middle">openai_compat.py</text>
+      <text x="672" y="156" class="svg-s">Ollama(오프라인) / 무료 티어</text>
+      <text x="672" y="170" class="svg-s">JSON 추출 + 복구 1회</text>
+      <text x="672" y="186" class="svg-s">루프: 이식 루프 (우리 코드)</text>
+      <text x="672" y="202" class="svg-s">무료</text>
+
+      <!-- degradation -->
+      <path d="M 450 212 L 450 240" class="svg-ar" marker-end="url(#c)"/>
+      <path d="M 130 212 L 130 228 L 430 228 L 430 240" class="svg-ar" marker-end="url(#c)"/>
+      <path d="M 770 212 L 770 228 L 470 228 L 470 240" class="svg-ar" marker-end="url(#c)"/>
+
+      <rect x="190" y="240" width="520" height="52" class="det-s"/>
+      <rect x="190" y="240" width="520" height="52" class="det-f"/>
+      <text x="450" y="260" class="svg-t det-t" opacity="1" text-anchor="middle" style="font-weight:600">부족한 능력은 “표시된 저하”로 기록</text>
+      <text x="450" y="276" class="svg-s" text-anchor="middle">tools/evidence.py :: trace_open_items() → ReportResult.open_items</text>
+      <text x="450" y="288" class="svg-s" text-anchor="middle">“이 리포트는 선례·내부DB 조회 없이 작성됨”이 로그가 아니라 산출물에 남습니다</text>
+
+      <text x="450" y="318" class="svg-s" text-anchor="middle">
+        같은 코드 · 다른 백엔드 — 무엇이 빠졌는지는 항상 리포트가 스스로 말합니다
+      </text>
+    </svg>
+    <figcaption>
+      <b>그림 3 — provider 전환.</b>
+      호출부는 <code>capabilities</code>만 보고 갈라집니다. 도구를 못 쓰는 백엔드에서
+      심사역은 조회 없이 1턴에 답하고, 그 사실이 담당자 확인 목록에 올라갑니다.
+      웹검색이 없으면 공통 리서치를 <b>건너뜁니다</b> — 검색 도구 없는 모델에게 “조사해줘”라고 하면
+      자기 기억을 조사 결과로 내놓는데, 심사역이 그걸 근거로 취급하므로 결과 없음보다 나쁩니다.
+    </figcaption>
+  </figure>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-n="05">디렉터리</h2>
+  <p class="lede">
+    실제 트리입니다. 괄호는 줄 수, <span style="color:var(--seal);font-weight:600">붉은색</span>은 모델을 호출하는 모듈,
+    <span style="color:var(--det)">초록색</span>은 모델 없이 도는 모듈입니다.
+  </p>
+
+  <div class="tree">
+<div><span class="d">C:\work\development\report\</span></div>
+<div>├─ <span class="d">cli\</span></div>
+<div>│  └─ main.py <span class="c">(163)  generate / check — ReportRequest로 변환만</span></div>
+<div>├─ <span class="d">src\kaia_report\</span></div>
+<div>│  ├─ <span class="llm">pipeline.py</span> <span class="c">(91)  generate_report() — 9단계 호출 순서</span></div>
+<div>│  ├─ models.py <span class="c">(32)  ReportRequest / ReportResult</span></div>
+<div>│  ├─ config.py <span class="c">(74)  Settings — .env 전부</span></div>
+<div>│  ├─ <span class="d">ingestion\</span> <span class="c">— 자료를 받아 “주장 가능한 것”을 확정</span></div>
+<div>│  │  ├─ <span class="det">excel_loader.py</span> <span class="c">(56)  KAIA 양식 → StartupData</span></div>
+<div>│  │  ├─ schema.py <span class="c">(35)  StartupData</span></div>
+<div>│  │  ├─ <span class="det">provenance.py</span> <span class="c">(187)  인용 검증 5갈래 — 모델 불필요</span></div>
+<div>│  │  ├─ <span class="det">merge.py</span> <span class="c">(340)  한국어 금액·수량·연월 파서, 충돌 검출</span></div>
+<div>│  │  ├─ <span class="det">dossier.py</span> <span class="c">(346)  build_dossier() + open_items()</span></div>
+<div>│  │  └─ <span class="d">documents\</span></div>
+<div>│  │     ├─ <span class="det">schema.py</span> <span class="c">(165)  classify_page() — 품질 판정 규칙</span></div>
+<div>│  │     ├─ <span class="det">extract.py</span> <span class="c">(295)  형식별 추출기 6종</span></div>
+<div>│  │     ├─ <span class="det">bundle.py</span> <span class="c">(152)  load_document_bundle() + vision 선별</span></div>
+<div>│  │     ├─ <span class="det">render.py</span> <span class="c">(74)  PDF 페이지 → PNG (유일한 이미지 생성처)</span></div>
+<div>│  │     └─ <span class="llm">llm_extract.py</span> <span class="c">(139)  ④ 추출 1회</span></div>
+<div>│  ├─ <span class="d">analysis\</span></div>
+<div>│  │  ├─ <span class="det">metrics.py</span> <span class="c">(85)  런웨이·성장률 계산</span></div>
+<div>│  │  └─ rules.py <span class="c">(13)  등급 임계값 (조직 공통)</span></div>
+<div>│  ├─ <span class="d">narrative\</span> <span class="c">— 판단과 집필</span></div>
+<div>│  │  ├─ <span class="llm">claude_client.py</span> <span class="c">(679)  ★ 유일한 모델 관문 + 에이전트 루프 2종</span></div>
+<div>│  │  ├─ prompts.py <span class="c">(285)  공유 근거는 캐시되는 system 블록으로</span></div>
+<div>│  │  ├─ personas.py <span class="c">(60)  data\reviewer_personas\*.json 로더</span></div>
+<div>│  │  ├─ <span class="llm">panel.py</span> <span class="c">(214)  ⑦ 심사역 3인 × 2라운드</span></div>
+<div>│  │  ├─ <span class="llm">sections.py</span> <span class="c">(38)  ⑧ 집필</span></div>
+<div>│  │  ├─ <span class="llm">verify.py</span> <span class="c">(148)  ⑨ 팩트체크 + check_source_urls()</span></div>
+<div>│  │  └─ <span class="d">providers\</span> <span class="c">— 백엔드 3종</span></div>
+<div>│  │     ├─ base.py <span class="c">(138)  Protocol + capabilities</span></div>
+<div>│  │     ├─ registry.py <span class="c">(74)  설정 → provider</span></div>
+<div>│  │     ├─ anthropic_provider.py <span class="c">(110)</span></div>
+<div>│  │     ├─ claude_cli.py <span class="c">(243)  claude -p, 구독 인증</span></div>
+<div>│  │     └─ openai_compat.py <span class="c">(410)  Ollama / 무료 티어</span></div>
+<div>│  ├─ <span class="d">tools\</span> <span class="c">— 심사역이 스스로 쓰는 조회 + 실행 기록</span></div>
+<div>│  │  ├─ registry.py <span class="c">(226)  도구 4종 조립 (심사역별 클로저)</span></div>
+<div>│  │  ├─ context.py <span class="c">(72)  스토어·캐시·예산 묶음 (리포트 단위)</span></div>
+<div>│  │  ├─ budget.py <span class="c">(131)  토큰·횟수·데드라인 상한</span></div>
+<div>│  │  ├─ trace.py <span class="c">(229)  실행 기록 — API 응답에서 우리가 추출</span></div>
+<div>│  │  ├─ <span class="det">evidence.py</span> <span class="c">(152)  트레이스 → 근거 문서 / 확인 목록</span></div>
+<div>│  │  ├─ cache.py <span class="c">(110)  키별 락 — 3인 동시 동일 질의 dedup</span></div>
+<div>│  │  ├─ dart.py <span class="c">(215)  Protocol + Mock + DartFindings</span></div>
+<div>│  │  ├─ breaker.py <span class="c">(60)  서킷브레이커 — 020 수신 시 배치 전체 중단</span></div>
+<div>│  │  ├─ dart_index.py <span class="c">(78)  상호 정규화 — 순수 함수</span></div>
+<div>│  │  ├─ investment_db.py <span class="c">(110)  표본 5건 미만이면 통계 미제공</span></div>
+<div>│  │  ├─ precedents.py <span class="c">(127)  company_alias만 노출 (실명 금지)</span></div>
+<div>│  │  └─ web_search.py <span class="c">(33)  서버 도구 정의</span></div>
+<div>│  ├─ <span class="d">prefetch\</span> <span class="c">— 신원으로 결정되는 조회, 리포트당 1회</span></div>
+<div>│  │  └─ <span class="llm">external.py</span> <span class="c">(280)  DART · 내부DB · 리서치 병렬 + 타임아웃</span></div>
+<div>│  ├─ <span class="d">research\</span></div>
+<div>│  │  └─ <span class="llm">web_researcher.py</span> <span class="c">(61)  ⑤ 공통 리서치 1회</span></div>
+<div>│  └─ <span class="d">documents\</span> <span class="c">— 산출물 생성 (입력 파싱과 다른 계층)</span></div>
+<div>│     ├─ field_schema.py <span class="c">(47)  템플릿 필드 계약</span></div>
+<div>│     ├─ <span class="det">docx_generator.py</span> <span class="c">(23)  docxtpl</span></div>
+<div>│     └─ <span class="det">hwp_generator.py</span> <span class="c">(63)  한글 COM — PATH 방어 포함</span></div>
+<div>├─ <span class="d">data\</span></div>
+<div>│  ├─ reviewer_personas\ <span class="c">*.json ×3 — 코드 변경 없이 추가·교체</span></div>
+<div>│  └─ mock\ <span class="c">dart / investment_db / precedents — 키 없이 전 경로 검증</span></div>
+<div>├─ <span class="d">templates\</span> <span class="c">docx / hwp — {{field}} 토큰 (실제 양식 교체 대기)</span></div>
+<div>├─ <span class="d">tests\</span> <span class="c">295개 · 네트워크 0회</span></div>
+<div>├─ <span class="d">scripts\</span> <span class="c">픽스처·템플릿 생성기</span></div>
+<div>├─ <span class="d">outputs\</span> <span class="c">&lt;기업명_날짜&gt;\report.docx|hwp (gitignore)</span></div>
+<div>└─ .env <span class="c">← .env.example 복사 (gitignore)</span></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-n="06">모델 없이 도는 부분</h2>
+  <p class="lede">
+    분량으로는 절반이 넘고, 정확성 면에서는 더 중요합니다. 검증을 모델에 맡기면 검증이 아니게 됩니다.
+  </p>
+
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th class="mono">모듈</th><th>하는 일</th><th>모델을 쓰면 안 되는 이유</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">provenance.py</td>
+          <td>모델이 신고한 <code>doc_id·page·quote</code>를 원문과 대조</td>
+          <td>자기 신고를 자기가 검증하면 검증이 아닙니다</td>
+        </tr>
+        <tr>
+          <td class="mono">merge.py</td>
+          <td>자료 간 값 충돌 검출 (<code>△300,000,000</code> = 음수)</td>
+          <td>부호·자릿수는 조용히 틀리는 항목입니다</td>
+        </tr>
+        <tr>
+          <td class="mono">dossier.py</td>
+          <td><code>open_items()</code> — 확인 필요 목록 도출</td>
+          <td>모델에게 자기 실패를 기억해 쓰라면 기록이 아니라 이야기가 됩니다</td>
+        </tr>
+        <tr>
+          <td class="mono">verify.py</td>
+          <td><code>check_source_urls()</code> — 인용 URL 집합 차</td>
+          <td><strong>실측: 조작 URL 5개를 LLM 검사기가 0건으로 통과시켰습니다</strong></td>
+        </tr>
+        <tr>
+          <td class="mono">documents/schema.py</td>
+          <td><code>classify_page()</code> — vision 대상 선별</td>
+          <td>모델에 보낼지를 모델에 물으면 순환입니다</td>
+        </tr>
+        <tr>
+          <td class="mono">metrics.py · rules.py</td>
+          <td>런웨이·성장률 계산과 등급</td>
+          <td>계산은 계산입니다. 등급이 심사역마다 다르면 팩트체크가 불가능해집니다</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note det">
+    <span class="tag">실측으로 확인된 것</span>
+    <p>
+      구독 백엔드로 리포트를 실제 생성했을 때, 집필 모델이 <strong>출처 URL 5개를 만들어냈고</strong>
+      (하나는 <code>https://example.com</code>) 심사역들에게 귀속시켰습니다. 심사역들은 검색 도구가
+      아예 없었습니다. 그런데 LLM 팩트체커는 <strong>이슈 0건</strong>으로 통과시켰습니다 —
+      조작된 URL이 심사역의 <code>sources</code> 필드를 거치면 모델에게는 근거처럼 보이기 때문입니다.
+    </p>
+    <p>
+      프롬프트로 고칠 문제가 아니었습니다. <code>check_source_urls()</code>는 실제로 응답에 돌아온
+      URL 집합과의 차집합을 계산합니다. 모델이 반박할 수 없는 종류의 검사입니다.
+    </p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-n="07">실행</h2>
+
+  <h3>점검 (모델 호출 없음, 무료)</h3>
+  <div class="tree"><div>.venv\Scripts\python.exe -m cli.main check</div></div>
+  <p>설정된 백엔드와 <strong>무엇이 제한되는지</strong>를 출력합니다.</p>
+
+  <h3>리포트 생성</h3>
+  <div class="tree"><div>.venv\Scripts\python.exe -m cli.main generate ^</div><div>    --excel tests\fixtures\sample_startup.xlsx ^</div><div>    --documents-dir tests\fixtures\documents ^</div><div>    --formats docx,hwp</div></div>
+
+  <h3>테스트 (네트워크 0회)</h3>
+  <div class="tree"><div>.venv\Scripts\python.exe -m pytest tests\ -q</div></div>
+
+  <h3>백엔드 선택 — <code>.env</code></h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th class="mono">LLM_PROVIDER</th><th>비용</th><th>실제 제출 자료</th><th>제한</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">claude_cli</td><td>구독 포함</td><td>가능</td><td>이 시스템의 조회 도구 사용 불가, 이미지 판독 불가</td></tr>
+        <tr><td class="mono">openai_compat</td><td>0 (Ollama)</td><td>가능 — PC를 벗어나지 않음</td><td>GPU 없는 노트북에서 느림</td></tr>
+        <tr><td class="mono">openai_compat</td><td>0 (무료 티어)</td><td><strong>금지</strong> — 무료 티어는 통상 학습에 사용</td><td>합성 픽스처 전용</td></tr>
+        <tr><td class="mono">anthropic</td><td>유료</td><td>가능</td><td>없음 — 전체 기능</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>
+    루트: <code>C:\work\development\report</code> ·
+    소스 <code>src\kaia_report\</code> 48모듈 · 6,719줄 ·
+    테스트 319개 통과 (네트워크 0회) ·
+    2026-09-03 기준
+  </p>
+</footer>
+
+</div>

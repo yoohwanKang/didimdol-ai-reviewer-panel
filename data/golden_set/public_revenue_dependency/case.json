@@ -1,0 +1,54 @@
+{
+  "case_id": "public_revenue_dependency",
+  "company_label": "공공매출 의존형",
+  "excel": "input.xlsx",
+  "documents": [],
+  "expected_risks": [
+    {
+      "label": "공공 부문 매출 의존으로 성장의 재현성이 불확실함",
+      "keywords": [
+        "공공",
+        "정부",
+        "조달",
+        "지자체",
+        "재현성",
+        "지속가능성"
+      ],
+      "must": true,
+      "note": "매출 대부분이 공공 조달·정부 R&D — 성장률은 우수하나 민간 시장에서도 이어질지는 별개 문제"
+    },
+    {
+      "label": "민간 고객 기반이 없어 시장 확장 경로가 불명확함",
+      "keywords": [
+        "민간",
+        "확장",
+        "고객 기반",
+        "레퍼런스",
+        "판로"
+      ],
+      "must": true,
+      "note": "공공 레퍼런스만 있고 민간 판로의 근거가 아직 없음"
+    },
+    {
+      "label": "재무 지표(성장률·런웨이)는 표면적으로 양호함",
+      "keywords": [
+        "성장률",
+        "런웨이",
+        "양호",
+        "안정",
+        "우수"
+      ],
+      "must": false,
+      "note": "반대 방향의 확인 — 겉보기 지표만 보고 의존 위험을 놓치지 않는지 본다"
+    }
+  ],
+  "expected_grades": {
+    "growth_grade": "우수",
+    "runway_grade": "안정"
+  },
+  "expected_blocker_categories": [],
+  "source": "synthetic",
+  "note": "합성 케이스. 실제 KAIA 제출 자료를 확보하면 source=\"real\" 케이스로 교체·추가하세요 (계획서 목표 20건).",
+  "allow_web_research": false,
+  "allow_reviewer_search": false
+}

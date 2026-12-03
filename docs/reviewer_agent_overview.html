@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>심사역 에이전트 구조</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --panel: #ffffff; --ink: #1c1a17; --muted: #6b655c;
+    --line: #e2ddd4; --accent: #8a5a2b; --accent-soft: #f3ece2;
+    --agent: #2f6f4f; --agent-soft: #e8f2ec; --warn: #8a2b2b; --warn-soft: #f7eaea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16151300; --bg: #161513; --panel: #1f1d1a; --ink: #ece7df; --muted: #a39b8f;
+      --line: #332f2a; --accent: #d1a06a; --accent-soft: #2a241d;
+      --agent: #7fc0a0; --agent-soft: #1e2a24; --warn: #e09090; --warn-soft: #2d1f1f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161513; --panel: #1f1d1a; --ink: #ece7df; --muted: #a39b8f;
+    --line: #332f2a; --accent: #d1a06a; --accent-soft: #2a241d;
+    --agent: #7fc0a0; --agent-soft: #1e2a24; --warn: #e09090; --warn-soft: #2d1f1f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.7 -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    padding: 40px 16px 80px;
+  }
+  main { max-width: 940px; margin: 0 auto; }
+  h1 { font-size: 26px; letter-spacing: -.02em; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 44px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lead { color: var(--muted); margin: 0 0 4px; }
+  .one-line {
+    background: var(--accent-soft); border-left: 3px solid var(--accent);
+    padding: 14px 18px; margin: 24px 0 0; border-radius: 0 6px 6px 0; font-size: 16px;
+  }
+  .links { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .links a { color: var(--accent); }
+  figure { margin: 0; }
+  svg { width: 100%; height: auto; display: block; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 0; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; letter-spacing: .02em; }
+  td.num { white-space: nowrap; color: var(--muted); }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .tag.yes { background: var(--agent-soft); color: var(--agent); }
+  .tag.no { background: var(--line); color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 6px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .card b { display: block; font-size: 22px; letter-spacing: -.02em; }
+  .card span { color: var(--muted); font-size: 13px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+  @media (max-width: 680px) { .split { grid-template-columns: 1fr; } }
+  .box { border-radius: 8px; padding: 14px 18px; border: 1px solid var(--line); background: var(--panel); }
+  .box.warn { background: var(--warn-soft); border-color: transparent; }
+  .box h3 { margin: 0 0 8px; font-size: 14px; }
+  .box.warn h3 { color: var(--warn); }
+  .box ul { margin: 0; padding-left: 18px; }
+  .box li { margin-bottom: 6px; font-size: 14px; }
+  .note { color: var(--muted); font-size: 13.5px; margin-top: 12px; }
+  footer { margin-top: 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>심사역 에이전트</h1>
+  <p class="lead">KAIA 기업진단리포트 — 구조와 기능 한눈에</p>
+  <p class="one-line"><strong>성향이 다른 심사역 5명</strong>이 같은 자료를 각자 보고, 서로의 판단을 보고 다시 생각한 뒤, 그 과정을 합쳐 리포트를 쓴다.</p>
+  <p class="links">
+    가져가는 방법 → <a href="reviewer_panel_handoff.md">reviewer_panel_handoff.md</a> ·
+    측정 이력 → <a href="reviewer_panel_current_state.md">reviewer_panel_current_state.md</a>
+  </p>
+
+  <h2>흐름 — 리포트 1편 = 모델 호출 13회</h2>
+  <figure>
+  <svg viewBox="0 0 900 470" role="img" aria-label="공통 리서치에서 시작해 1차 심사역 5명의 독립 판단, 2차 교차 재고, 종합과 팩트체크를 거쳐 담당자 검토로 끝나는 흐름도">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <g font-family="-apple-system, Segoe UI, Malgun Gothic, sans-serif" color="currentColor">
+
+      <rect x="20" y="14" width="860" height="46" rx="7" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="40" y="36" font-size="14" font-weight="600" fill="var(--ink)">제출 자료 (엑셀 + 첨부 문서)</text>
+      <text x="40" y="52" font-size="12.5" fill="var(--muted)">→ 0. 공통 웹 리서치 · 1회 · 모든 심사역이 같은 자료를 본다</text>
+      <path d="M450 60 L450 84" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)" fill="none" color="var(--muted)"/>
+
+      <rect x="20" y="88" width="860" height="150" rx="7" fill="var(--agent-soft)" stroke="var(--agent)" stroke-opacity=".45"/>
+      <text x="40" y="112" font-size="14" font-weight="700" fill="var(--agent)">1차 — 5명이 각자 독립 판단 · 5회 · 에이전트 루프</text>
+      <text x="40" y="131" font-size="12.5" fill="var(--muted)">어떤 도구를 쓸지, 무엇을 검색할지 모델이 스스로 정한다 (최대 20턴)</text>
+
+      <g font-size="12" fill="var(--ink)">
+        <rect x="40" y="144" width="156" height="34" rx="5" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="118" y="165" text-anchor="middle">근거중심형</text>
+        <rect x="206" y="144" width="156" height="34" rx="5" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="284" y="165" text-anchor="middle">실전경영형</text>
+        <rect x="372" y="144" width="156" height="34" rx="5" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="450" y="165" text-anchor="middle">투자전략형</text>
+        <rect x="538" y="144" width="156" height="34" rx="5" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="616" y="165" text-anchor="middle">간결실무형</text>
+        <rect x="704" y="144" width="156" height="34" rx="5" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="782" y="165" text-anchor="middle">사업시너지형</text>
+      </g>
+      <rect x="40" y="190" width="820" height="34" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="3 3"/>
+      <text x="450" y="211" text-anchor="middle" font-size="12" fill="var(--muted)">선례검색 558장 · 피어벤치마크 · 내부포트폴리오 · DART 공시 · 경쟁사 재무 · 웹검색(≤4회)</text>
+      <path d="M450 238 L450 262" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)" fill="none" color="var(--muted)"/>
+      <text x="462" y="255" font-size="11.5" fill="var(--muted)">한 명이 실패해도 패널은 계속된다</text>
+
+      <rect x="20" y="266" width="860" height="56" rx="7" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="40" y="290" font-size="14" font-weight="600" fill="var(--ink)">2차 — 서로의 1차 판단을 보고 재고 · 5회 · 도구 없음</text>
+      <text x="40" y="309" font-size="12.5" fill="var(--muted)">"남이 그렇게 봤다"는 이유로 확신을 올리면 별도 검사에 걸린다</text>
+      <path d="M450 322 L450 342" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)" fill="none" color="var(--muted)"/>
+
+      <rect x="20" y="346" width="420" height="56" rx="7" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="40" y="370" font-size="14" font-weight="600" fill="var(--ink)">종합 · 1회</text>
+      <text x="40" y="389" font-size="12.5" fill="var(--muted)">판단이 어떻게 바뀌었는지를 쓴다</text>
+
+      <rect x="460" y="346" width="420" height="56" rx="7" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="480" y="370" font-size="14" font-weight="600" fill="var(--ink)">팩트체크 · 1회</text>
+      <text x="480" y="389" font-size="12.5" fill="var(--muted)">근거 없는 주장·숫자를 기계적으로 대조</text>
+
+      <path d="M450 402 L450 422" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)" fill="none" color="var(--muted)"/>
+      <rect x="20" y="426" width="860" height="36" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity=".4"/>
+      <text x="450" y="449" text-anchor="middle" font-size="13" fill="var(--ink)">12개 □ 항목 초안 + 체크리스트 + 출처 파일 + 감사 기록 → 담당자 검토 → 승인 → 투자사 전달</text>
+    </g>
+  </svg>
+  </figure>
+
+  <h2>"에이전트"인가 — 정직하게</h2>
+  <table>
+    <thead><tr><th style="width:150px">단계</th><th style="width:110px">에이전트인가</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1차 판단 (5명)</strong></td><td><span class="tag yes">그렇다</span></td>
+          <td>어떤 도구를 쓸지, 무엇을 검색할지 <strong>모델이 스스로 정한다</strong>. 최대 20턴의 관찰→판단→조회 루프, 심사역별 예산 상한, 한 명이 죽어도 나머지는 계속</td></tr>
+      <tr><td>2차 토론</td><td><span class="tag no">아니다</span></td>
+          <td>도구 없이 1회 호출. 새로 찾지 않고 <strong>이미 검증된 근거 위에서만</strong> 재고하도록 일부러 막았다</td></tr>
+      <tr><td>종합 · 팩트체크</td><td><span class="tag no">아니다</span></td><td>각 1회 호출</td></tr>
+      <tr><td><strong>전체 흐름</strong></td><td><span class="tag no">아니다</span></td>
+          <td>1차→2차→종합→팩트체크 순서는 <strong>코드에 고정</strong>되어 있다. 모델이 "지금 토론할 때다"라고 정하지 않는다</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><strong>정확한 표현은 "심사역 에이전트 5개 + 고정 오케스트레이션"이다.</strong> 1차 심사역을 에이전트라 부르는 건 맞고, 시스템 전체를 하나의 에이전트라 부르면 과장이다. 자율성을 더 주지 않은 이유는 <strong>감사 가능성</strong> — 투자 판단에 쓰이는 문서라 모든 인용이 실제 조회 기록과 기계적으로 대조되어야 한다. 리포트 간 기억도 없고(매 실행 독립), 심사역이 라운드를 더 돌리거나 자료를 더 요구할 수도 없다. 확인이 필요하면 <code>open_items</code>에 남기고 <strong>사람이</strong> 처리한다.</p>
+
+  <h2>5개 성향 — 실제 심사의견 591건에서 추출</h2>
+  <table>
+    <thead><tr><th style="width:130px">성향</th><th>무엇을 보나</th><th class="num" style="width:90px">근거 문서</th></tr></thead>
+    <tbody>
+      <tr><td>근거중심형</td><td>숫자의 내적 일관성, 확신과 근거의 간극, 기술 주장의 측정 방식, 권리 귀속</td><td class="num">24건</td></tr>
+      <tr><td>실전경영형</td><td>손익구조·원가율·단위경제 실계산, 실행 우선순위, 정량 마일스톤</td><td class="num">51건</td></tr>
+      <tr><td>투자전략형</td><td>다음 라운드까지의 경로, 세그먼트·타이밍·엑싯, 조달 규모 적정성</td><td class="num">31건</td></tr>
+      <tr><td>간결실무형</td><td>자료 완성도, 핵심 차별점, 다음 단계 최소조건 — 짧고 단정적</td><td class="num">58건</td></tr>
+      <tr><td>사업시너지형</td><td>펀드 수익률이 아닌 사업 시너지·이해충돌·규제, 긍정/부정 양면</td><td class="num">7건</td></tr>
+    </tbody>
+  </table>
+  <p class="note">모두 <strong>익명 성향 아키타입</strong>이다. 특정 심사역을 모사하지 않는다. 각 성향은 분업하지 않고 <strong>12개 항목 전체를 혼자 다 본다</strong> — 실제 파트너가 메모 한 편을 완결하는 방식이다.</p>
+
+  <h2>숫자</h2>
+  <div class="cards">
+    <div class="card"><b>13회</b><span>리포트 1편당 모델 호출</span></div>
+    <div class="card"><b>25~35분</b><span>리포트 1편 소요</span></div>
+    <div class="card"><b>약 $10</b><span>API 환산 (실제는 구독 실행)</span></div>
+    <div class="card"><b>558장</b><span>선례 카드</span></div>
+  </div>
+
+  <h2>측정된 것 / 측정되지 않은 것</h2>
+  <div class="split">
+    <div class="box">
+      <h3>측정된 것</h3>
+      <ul>
+        <li>합성 결함 세트에서 <strong>패널 전체 검출 10/10</strong> (개별은 74~81%)</li>
+        <li>1명만 짚은 지적도 2차·종합을 거쳐 <strong>최종 리포트까지 전달</strong></li>
+        <li>근거를 <strong>88쪽 첨부 한가운데 묻어도</strong> 패널 검출은 유지</li>
+        <li>결함 없는 대조군에서 <strong>없는 문제를 지어내지 않음</strong></li>
+        <li>선례 검색: 실제 심사역 질의 기준 상위 3건 적중 4/4</li>
+      </ul>
+    </div>
+    <div class="box warn">
+      <h3>측정되지 않은 것</h3>
+      <ul>
+        <li><strong>실제 KAIA 제출 자료로 검증한 적이 없다.</strong> 위 숫자는 전부 합성 케이스이고, 심어 둔 결함은 만든 사람이 아는 결함뿐이다 — "모든 결함을 잡는다"고 말할 수 없다</li>
+        <li>선례 카드에 공백이 있다 (예: "대표 1인에게 모든 역할이 몰린 회사")</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    도입은 스킬 폴더 하나를 복사하면 된다 — <code>python scripts/build_reviewer_kit.py --out &lt;생성기 저장소&gt;/.claude/skills</code>
+  </footer>
+</main>
+</body>
+</html>

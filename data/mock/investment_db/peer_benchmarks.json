@@ -1,0 +1,18 @@
+{
+  "물류 SaaS": {
+    "industry": "물류 SaaS",
+    "stage": null,
+    "peer_count": 11,
+    "median_revenue_krw": 900000000,
+    "median_funding_krw": 2800000000,
+    "followon_rate_pct": 45.5
+  },
+  "희소업종": {
+    "industry": "희소업종",
+    "stage": null,
+    "peer_count": 3,
+    "median_revenue_krw": 500000000,
+    "median_funding_krw": 1000000000,
+    "followon_rate_pct": 33.3
+  }
+}
